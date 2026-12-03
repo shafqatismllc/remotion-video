@@ -1,0 +1,7 @@
+node_modules/
+.remotion/
+.next/
+output/*.mp4
+.env
+*.tsbuildinfo
+.DS_Store
