@@ -23,6 +23,7 @@ import { Scene5Courses } from './Scene5Courses';
 import { Scene6Classes } from './Scene6Classes';
 import { Scene7LocationEnd } from './Scene7LocationEnd';
 import { Scene8CustomCard } from './Scene8CustomCard';
+import { VideoThemeProvider } from './ThemeContext';
 
 export interface HumanizedCourseVideoProps {
   config?: VideoProjectConfig;
@@ -63,9 +64,22 @@ export const HumanizedCourseVideo: React.FC<HumanizedCourseVideoProps> = ({
       <HumanBackground
         totalFrames={totalFrames}
         backgroundColor={config.theme.backgroundColor}
+        secondaryColor={config.theme.secondaryColor}
         accentColor={config.theme.accentColor}
+        styleType={config.theme.background?.style ?? 'techGrid'}
+        customMediaUrl={config.theme.background?.customMediaUrl ?? ''}
+        customMediaType={config.theme.background?.customMediaType ?? 'image'}
+        blurPx={config.theme.background?.blurPx ?? 0}
+        overlayOpacity={config.theme.background?.overlayOpacity ?? 0.45}
       />
 
+      <VideoThemeProvider
+        value={{
+          cardStyle: config.theme.cardStyle ?? 'cleanWhite',
+          frameStyle: config.theme.frameStyle ?? 'macWindow',
+          accentColor: config.theme.accentColor ?? '#52A631',
+        }}
+      >
       <HumanWatermark
         enabled={config.theme.watermark.enabled}
         brandName={config.theme.watermark.brandName}
@@ -158,6 +172,7 @@ export const HumanizedCourseVideo: React.FC<HumanizedCourseVideoProps> = ({
               <Audio src={resolveMediaSrc('audio/pop.wav')} volume={0.28} />
             </Sequence>
           ))}
+      </VideoThemeProvider>
     </AbsoluteFill>
   );
 };

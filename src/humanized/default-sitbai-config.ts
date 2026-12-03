@@ -8,8 +8,18 @@ export const DEFAULT_SITBAI_CONFIG: VideoProjectConfig = {
   fps: 30,
   theme: {
     backgroundColor: '#031109',
+    secondaryColor: '#072214',
     accentColor: '#52A631',
     fontFamily: 'DynaPuff',
+    cardStyle: 'cleanWhite',
+    frameStyle: 'macWindow',
+    background: {
+      style: 'techGrid',
+      customMediaUrl: '',
+      customMediaType: 'image',
+      blurPx: 0,
+      overlayOpacity: 0.45,
+    },
     watermark: {
       enabled: true,
       brandName: 'SITBAI',

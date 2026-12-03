@@ -1,6 +1,7 @@
 import React from 'react';
 import { icons } from 'lucide-react';
 import { Interactive, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+import { useVideoTheme } from './ThemeContext';
 
 export type WidgetIconName = string;
 
@@ -61,15 +62,11 @@ export const MotionCard: React.FC<{
   subtitle?: string;
   delay?: number;
   accent?: string;
-}> = ({
-  icon,
-  title,
-  subtitle,
-  delay = 0,
-  accent = '#16A34A',
-}) => {
+}> = ({ icon, title, subtitle, delay = 0, accent }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useVideoTheme();
+  const activeAccent = accent ?? theme.accentColor ?? '#16A34A';
 
   const p = spring({
     frame: Math.max(0, frame - delay),
@@ -77,43 +74,69 @@ export const MotionCard: React.FC<{
     config: { damping: 13, stiffness: 135 },
   });
 
+  const isDark =
+    theme.cardStyle === 'glassDark' ||
+    theme.cardStyle === 'neonBorder' ||
+    theme.cardStyle === 'gradientCard';
+
+  const containerStyle: React.CSSProperties = {
+    opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
+    translate: `0px ${interpolate(p, [0, 1], [22, 0])}px`,
+    scale: interpolate(p, [0, 1], [0.94, 1]),
+    borderRadius: theme.cardStyle === 'brutalBold' ? 14 : 20,
+    padding: '14px 22px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 16,
+    backgroundColor: '#FFFFFF',
+    border: '1.5px solid #E2E8F0',
+    borderLeft: `6px solid ${activeAccent}`,
+    boxShadow: '0 14px 35px rgba(0, 0, 0, 0.25)',
+  };
+
+  if (theme.cardStyle === 'glassDark') {
+    containerStyle.backgroundColor = 'rgba(15, 23, 42, 0.72)';
+    containerStyle.border = '1.5px solid rgba(255, 255, 255, 0.18)';
+    containerStyle.borderLeft = `6px solid ${activeAccent}`;
+    containerStyle.backdropFilter = 'blur(14px)';
+  } else if (theme.cardStyle === 'neonBorder') {
+    containerStyle.backgroundColor = '#070D17';
+    containerStyle.border = `2px solid ${activeAccent}`;
+    containerStyle.boxShadow = `0 0 26px ${activeAccent}55`;
+  } else if (theme.cardStyle === 'gradientCard') {
+    containerStyle.background = `linear-gradient(135deg, #0F172A 0%, ${activeAccent}CC 100%)`;
+    containerStyle.border = '1.5px solid rgba(255,255,255,0.22)';
+  } else if (theme.cardStyle === 'minimalFlat') {
+    containerStyle.backgroundColor = '#F8FAFC';
+    containerStyle.border = '1px solid #CBD5E1';
+    containerStyle.boxShadow = 'none';
+  } else if (theme.cardStyle === 'brutalBold') {
+    containerStyle.backgroundColor = '#FFFFFF';
+    containerStyle.border = '3px solid #0F172A';
+    containerStyle.boxShadow = `8px 8px 0px ${activeAccent}`;
+  }
+
   return (
-    <Interactive.Div
-      name={`Card: ${title}`}
-      style={{
-        opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
-        translate: `0px ${interpolate(p, [0, 1], [22, 0])}px`,
-        scale: interpolate(p, [0, 1], [0.94, 1]),
-        backgroundColor: '#FFFFFF',
-        border: '1.5px solid #E2E8F0',
-        borderLeft: `6px solid ${accent}`,
-        borderRadius: 20,
-        padding: '14px 22px',
-        boxShadow: '0 14px 35px rgba(0, 0, 0, 0.25)',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 16,
-      }}
-    >
+    <Interactive.Div name={`Card: ${title}`} style={containerStyle}>
       <div
         style={{
           width: 64,
           height: 64,
           borderRadius: 16,
-          backgroundColor: '#ECFDF5',
+          backgroundColor: isDark ? `${activeAccent}26` : '#ECFDF5',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
         }}
       >
-        <WidgetIcon name={icon} color={accent} size={36} />
+        <WidgetIcon name={icon} color={isDark ? '#FFFFFF' : activeAccent} size={36} />
       </div>
       <div>
         <Interactive.Div
           name={`Card Title: ${title}`}
           style={{
-            color: '#0F172A',
+            color: isDark ? '#FFFFFF' : '#0F172A',
             fontSize: 25,
             fontWeight: 800,
             lineHeight: 1.2,
@@ -125,7 +148,7 @@ export const MotionCard: React.FC<{
           <Interactive.Div
             name={`Card Subtitle: ${title}`}
             style={{
-              color: '#475569',
+              color: isDark ? '#CBD5E1' : '#475569',
               fontSize: 16,
               fontWeight: 600,
               marginTop: 2,
@@ -147,6 +170,11 @@ export const MotionPill: React.FC<{
 }> = ({ icon, label, delay = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useVideoTheme();
+  const isDark =
+    theme.cardStyle === 'glassDark' ||
+    theme.cardStyle === 'neonBorder' ||
+    theme.cardStyle === 'gradientCard';
 
   const p = spring({
     frame: Math.max(0, frame - delay),
@@ -160,21 +188,25 @@ export const MotionPill: React.FC<{
       style={{
         opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
         scale: interpolate(p, [0, 1], [0.85, 1]),
-        backgroundColor: '#FFFFFF',
-        border: '1.5px solid #BBF7D0',
+        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.78)' : '#FFFFFF',
+        border: isDark ? `1.5px solid ${theme.accentColor}` : '1.5px solid #BBF7D0',
         borderRadius: 999,
         padding: '12px 24px',
-        boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+        boxShadow:
+          theme.cardStyle === 'neonBorder'
+            ? `0 0 22px ${theme.accentColor}55`
+            : '0 10px 25px rgba(0, 0, 0, 0.2)',
         display: 'inline-flex',
         alignItems: 'center',
         gap: 12,
+        backdropFilter: isDark ? 'blur(12px)' : undefined,
       }}
     >
-      <WidgetIcon name={icon} color="#16A34A" size={26} />
+      <WidgetIcon name={icon} color={isDark ? '#86EFAC' : '#16A34A'} size={26} />
       <Interactive.Span
         name={`Pill Text: ${label}`}
         style={{
-          color: '#0F172A',
+          color: isDark ? '#FFFFFF' : '#0F172A',
           fontSize: 21,
           fontWeight: 800,
         }}
@@ -195,11 +227,14 @@ export const MotionTag: React.FC<{
   label,
   icon = 'Tag',
   delay = 0,
-  bgColor = '#16A34A',
+  bgColor,
   textColor = '#FFFFFF',
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const theme = useVideoTheme();
+  const activeBg = bgColor ?? theme.accentColor ?? '#16A34A';
+
   const p = spring({
     frame: Math.max(0, frame - delay),
     fps,
@@ -212,7 +247,7 @@ export const MotionTag: React.FC<{
       style={{
         opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
         scale: interpolate(p, [0, 1], [0.8, 1]),
-        backgroundColor: bgColor,
+        backgroundColor: activeBg,
         color: textColor,
         borderRadius: 999,
         padding: '7px 16px',

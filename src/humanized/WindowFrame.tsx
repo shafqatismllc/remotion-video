@@ -1,5 +1,6 @@
 import React from 'react';
 import { Interactive } from 'remotion';
+import { useVideoTheme } from './ThemeContext';
 
 interface WindowFrameProps {
   label: string;
@@ -14,6 +15,115 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   width = '100%',
   height = 540,
 }) => {
+  const { frameStyle, accentColor } = useVideoTheme();
+
+  if (frameStyle === 'roundedClean') {
+    return (
+      <Interactive.Div
+        name={`Window: ${label}`}
+        style={{
+          width,
+          height,
+          borderRadius: 28,
+          overflow: 'hidden',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.38)',
+          flexShrink: 0,
+        }}
+      >
+        {children}
+      </Interactive.Div>
+    );
+  }
+
+  if (frameStyle === 'polaroid') {
+    return (
+      <Interactive.Div
+        name={`Polaroid: ${label}`}
+        style={{
+          width,
+          backgroundColor: '#FFFFFF',
+          borderRadius: 14,
+          padding: '18px 18px 54px 18px',
+          boxShadow: '0 24px 55px rgba(0, 0, 0, 0.42)',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ width: '100%', height, borderRadius: 6, overflow: 'hidden' }}>{children}</div>
+        <Interactive.Div
+          name={`Polaroid Label: ${label}`}
+          style={{
+            marginTop: 14,
+            textAlign: 'center',
+            color: '#0F172A',
+            fontSize: 18,
+            fontWeight: 800,
+          }}
+        >
+          {label}
+        </Interactive.Div>
+      </Interactive.Div>
+    );
+  }
+
+  if (frameStyle === 'neonGlow') {
+    return (
+      <Interactive.Div
+        name={`Neon Frame: ${label}`}
+        style={{
+          width,
+          height,
+          borderRadius: 24,
+          border: `3px solid ${accentColor}`,
+          boxShadow: `0 0 36px ${accentColor}77`,
+          overflow: 'hidden',
+          backgroundColor: '#000',
+          flexShrink: 0,
+        }}
+      >
+        {children}
+      </Interactive.Div>
+    );
+  }
+
+  if (frameStyle === 'glassFrame') {
+    return (
+      <Interactive.Div
+        name={`Glass Frame: ${label}`}
+        style={{
+          width,
+          backgroundColor: 'rgba(255, 255, 255, 0.1)',
+          border: '1.5px solid rgba(255, 255, 255, 0.25)',
+          backdropFilter: 'blur(16px)',
+          borderRadius: 26,
+          padding: 12,
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.38)',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ width: '100%', height, borderRadius: 18, overflow: 'hidden' }}>{children}</div>
+      </Interactive.Div>
+    );
+  }
+
+  if (frameStyle === 'minimalBorder') {
+    return (
+      <Interactive.Div
+        name={`Border Frame: ${label}`}
+        style={{
+          width,
+          height,
+          borderRadius: 16,
+          border: '3px solid rgba(255, 255, 255, 0.85)',
+          overflow: 'hidden',
+          flexShrink: 0,
+        }}
+      >
+        {children}
+      </Interactive.Div>
+    );
+  }
+
+  // 'macWindow' & 'browserBar'
   return (
     <Interactive.Div
       name={`Window: ${label}`}
@@ -30,8 +140,8 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       <div
         style={{
           height: 44,
-          backgroundColor: '#F1F5F9',
-          borderBottom: '1px solid #E2E8F0',
+          backgroundColor: frameStyle === 'browserBar' ? '#0F172A' : '#F1F5F9',
+          borderBottom: frameStyle === 'browserBar' ? '1px solid #334155' : '1px solid #E2E8F0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -46,7 +156,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         <Interactive.Span
           name={`Window Label: ${label}`}
           style={{
-            color: '#475569',
+            color: frameStyle === 'browserBar' ? '#E2E8F0' : '#475569',
             fontSize: 14,
             fontWeight: 700,
             fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif',

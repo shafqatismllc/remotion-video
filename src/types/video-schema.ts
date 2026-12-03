@@ -15,6 +15,39 @@ export const FontFamilySchema = z.enum([
 ]);
 export type FontFamily = z.infer<typeof FontFamilySchema>;
 
+export const BackgroundStyleSchema = z.enum([
+  'techGrid',
+  'auroraGradient',
+  'neonWaves',
+  'particles',
+  'radialPulse',
+  'sunsetMesh',
+  'minimalSolid',
+  'customMedia',
+]);
+export type BackgroundStyle = z.infer<typeof BackgroundStyleSchema>;
+
+export const CardStyleSchema = z.enum([
+  'cleanWhite',
+  'glassDark',
+  'neonBorder',
+  'gradientCard',
+  'minimalFlat',
+  'brutalBold',
+]);
+export type CardStyle = z.infer<typeof CardStyleSchema>;
+
+export const FrameStyleSchema = z.enum([
+  'macWindow',
+  'glassFrame',
+  'neonGlow',
+  'polaroid',
+  'roundedClean',
+  'browserBar',
+  'minimalBorder',
+]);
+export type FrameStyle = z.infer<typeof FrameStyleSchema>;
+
 /**
  * Supports any of the 1,500+ icons from `lucide-react` (e.g. "Sparkles", "TrendingUp",
  * "Zap", "Flame", "Crown", "Video", "Mic", "Bot", "ShoppingBag") as well as
@@ -333,8 +366,26 @@ export const VideoProjectConfigSchema = z.object({
   fps: z.number().int().min(24).max(60).default(30),
   theme: z.object({
     backgroundColor: zColor().default('#031109'),
+    secondaryColor: zColor().default('#072214'),
     accentColor: zColor().default('#52A631'),
     fontFamily: FontFamilySchema.default('DynaPuff'),
+    cardStyle: CardStyleSchema.default('cleanWhite'),
+    frameStyle: FrameStyleSchema.default('macWindow'),
+    background: z
+      .object({
+        style: BackgroundStyleSchema.default('techGrid'),
+        customMediaUrl: z.string().default(''),
+        customMediaType: z.enum(['image', 'video']).default('image'),
+        blurPx: z.number().min(0).max(30).default(0),
+        overlayOpacity: z.number().min(0).max(0.95).default(0.45),
+      })
+      .default({
+        style: 'techGrid',
+        customMediaUrl: '',
+        customMediaType: 'image',
+        blurPx: 0,
+        overlayOpacity: 0.45,
+      }),
     watermark: z.object({
       enabled: z.boolean().default(true),
       brandName: z.string().default('SITBAI'),

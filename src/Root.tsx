@@ -16,8 +16,18 @@ const NEW_VIDEO_STARTER_CONFIG: VideoProjectConfig = {
   fps: 30,
   theme: {
     backgroundColor: '#040B14',
+    secondaryColor: '#0F172A',
     accentColor: '#22C55E',
     fontFamily: 'DynaPuff',
+    cardStyle: 'cleanWhite',
+    frameStyle: 'macWindow',
+    background: {
+      style: 'auroraGradient',
+      customMediaUrl: '',
+      customMediaType: 'image',
+      blurPx: 0,
+      overlayOpacity: 0.45,
+    },
     watermark: {
       enabled: true,
       brandName: 'YOUR BRAND',
@@ -127,6 +137,50 @@ const NEW_VIDEO_STARTER_CONFIG: VideoProjectConfig = {
   ],
 };
 
+const GLASS_STARTER_CONFIG: VideoProjectConfig = {
+  ...NEW_VIDEO_STARTER_CONFIG,
+  id: 'glass-starter',
+  title: 'Glassmorphism Dark Starter',
+  theme: {
+    ...NEW_VIDEO_STARTER_CONFIG.theme,
+    backgroundColor: '#050816',
+    secondaryColor: '#1E1B4B',
+    accentColor: '#38BDF8',
+    fontFamily: 'Outfit',
+    cardStyle: 'glassDark',
+    frameStyle: 'glassFrame',
+    background: {
+      style: 'particles',
+      customMediaUrl: '',
+      customMediaType: 'image',
+      blurPx: 0,
+      overlayOpacity: 0.45,
+    },
+  },
+};
+
+const NEON_CREATOR_CONFIG: VideoProjectConfig = {
+  ...NEW_VIDEO_STARTER_CONFIG,
+  id: 'neon-creator',
+  title: 'Neon Creator Starter',
+  theme: {
+    ...NEW_VIDEO_STARTER_CONFIG.theme,
+    backgroundColor: '#090414',
+    secondaryColor: '#1E0B36',
+    accentColor: '#A855F7',
+    fontFamily: 'Space Grotesk',
+    cardStyle: 'neonBorder',
+    frameStyle: 'neonGlow',
+    background: {
+      style: 'neonWaves',
+      customMediaUrl: '',
+      customMediaType: 'image',
+      blurPx: 0,
+      overlayOpacity: 0.45,
+    },
+  },
+};
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
@@ -161,6 +215,46 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{ config: NEW_VIDEO_STARTER_CONFIG }}
         calculateMetadata={({ props }) => {
           const cfg = (props?.config ?? NEW_VIDEO_STARTER_CONFIG) as VideoProjectConfig;
+          const dims = getDimensionsForAspect(cfg.aspectRatio ?? '1:1');
+          return {
+            durationInFrames: getTotalFrames(cfg),
+            fps: cfg.fps || 30,
+            width: dims.width,
+            height: dims.height,
+          };
+        }}
+      />
+      <Composition
+        id="GlassmorphismStarter"
+        component={HumanizedCourseVideo}
+        schema={RootPropsSchema}
+        durationInFrames={getTotalFrames(GLASS_STARTER_CONFIG)}
+        fps={GLASS_STARTER_CONFIG.fps}
+        width={1080}
+        height={1080}
+        defaultProps={{ config: GLASS_STARTER_CONFIG }}
+        calculateMetadata={({ props }) => {
+          const cfg = (props?.config ?? GLASS_STARTER_CONFIG) as VideoProjectConfig;
+          const dims = getDimensionsForAspect(cfg.aspectRatio ?? '1:1');
+          return {
+            durationInFrames: getTotalFrames(cfg),
+            fps: cfg.fps || 30,
+            width: dims.width,
+            height: dims.height,
+          };
+        }}
+      />
+      <Composition
+        id="NeonCreatorStarter"
+        component={HumanizedCourseVideo}
+        schema={RootPropsSchema}
+        durationInFrames={getTotalFrames(NEON_CREATOR_CONFIG)}
+        fps={NEON_CREATOR_CONFIG.fps}
+        width={1080}
+        height={1080}
+        defaultProps={{ config: NEON_CREATOR_CONFIG }}
+        calculateMetadata={({ props }) => {
+          const cfg = (props?.config ?? NEON_CREATOR_CONFIG) as VideoProjectConfig;
           const dims = getDimensionsForAspect(cfg.aspectRatio ?? '1:1');
           return {
             durationInFrames: getTotalFrames(cfg),
