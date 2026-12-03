@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Easing,
   Img,
+  Interactive,
   OffthreadVideo,
   Sequence,
   interpolate,
@@ -133,7 +134,8 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
             }),
           }}
         >
-          <div
+          <Interactive.Div
+            name="End Card"
             style={{
               width: '100%',
               backgroundColor: '#FFFFFF',
@@ -145,15 +147,17 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               flexDirection: 'column',
               alignItems: 'center',
               textAlign: 'center',
-              transform: `scale(${interpolate(endSpring, [0, 1], [0.92, 1])})`,
+              scale: interpolate(endSpring, [0, 1], [0.92, 1]),
             }}
           >
             <Img
+              name="Brand Logo"
               src={resolveMediaSrc(logoUrl)}
               style={{ width: 170, height: 170, objectFit: 'contain', marginBottom: 16 }}
             />
 
-            <h2
+            <Interactive.H2
+              name="End Headline"
               style={{
                 color: '#0F172A',
                 fontSize: 36,
@@ -163,8 +167,9 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               }}
             >
               {endHeadline}
-            </h2>
-            <p
+            </Interactive.H2>
+            <Interactive.P
+              name="End Subheadline"
               style={{
                 color: '#475569',
                 fontSize: 21,
@@ -173,9 +178,10 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               }}
             >
               {endSub}
-            </p>
+            </Interactive.P>
 
-            <div
+            <Interactive.Div
+              name="CTA & Phone Box"
               style={{
                 backgroundColor: '#ECFDF5',
                 border: '1.5px solid #86EFAC',
@@ -185,7 +191,8 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
                 marginBottom: 16,
               }}
             >
-              <div
+              <Interactive.Div
+                name="CTA Label"
                 style={{
                   color: '#15803D',
                   fontSize: 16,
@@ -195,8 +202,9 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
                 }}
               >
                 {ctaText}
-              </div>
-              <div
+              </Interactive.Div>
+              <Interactive.Div
+                name="Phone Numbers"
                 style={{
                   color: '#0F172A',
                   fontSize: 28,
@@ -205,10 +213,11 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
                 }}
               >
                 {phoneNumbers}
-              </div>
-            </div>
+              </Interactive.Div>
+            </Interactive.Div>
 
-            <div
+            <Interactive.Div
+              name="Campus Address"
               style={{
                 color: '#334155',
                 fontSize: 20,
@@ -219,9 +228,10 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               }}
             >
               {addressSub}
-            </div>
+            </Interactive.Div>
 
-            <div
+            <Interactive.Div
+              name="Website CTA Button"
               style={{
                 backgroundColor: '#16A34A',
                 color: '#FFFFFF',
@@ -233,8 +243,8 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               }}
             >
               {websiteText}
-            </div>
-          </div>
+            </Interactive.Div>
+          </Interactive.Div>
         </AbsoluteFill>
       </Sequence>
     </AbsoluteFill>

@@ -19,6 +19,7 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
   const windowLabel = data?.windowLabel ?? 'Online Earning • Mobile & Laptop';
   const headline = data?.headline ?? 'Digital Skills Growth';
   const subheadline = data?.subheadline ?? '+100% Practical';
+  const windowIcons = data?.windowIcons ?? ['smartphone', 'rocket', 'dollar'];
   const bottomCards = data?.bottomCards ?? [
     { icon: 'laptop', title: 'Digital Skills', subtitle: 'Practical Training' },
     { icon: 'dollar', title: 'Online Career', subtitle: 'Freelancing & E-Com' },
@@ -77,7 +78,8 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-              <div
+              <Interactive.Div
+                name={`Icon Box 1: ${windowIcons[0]}`}
                 style={{
                   width: 124,
                   height: 124,
@@ -88,13 +90,14 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  transform: `scale(${interpolate(icon1Spring, [0, 1], [0.7, 1])})`,
+                  scale: interpolate(icon1Spring, [0, 1], [0.7, 1]),
                 }}
               >
-                <WidgetIcon name="smartphone" color="#16A34A" size={64} />
-              </div>
+                <WidgetIcon name={windowIcons[0]} color="#16A34A" size={64} />
+              </Interactive.Div>
 
-              <div
+              <Interactive.Div
+                name={`Center Icon: ${windowIcons[1]}`}
                 style={{
                   width: 64,
                   height: 64,
@@ -106,10 +109,11 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
                   boxShadow: '0 10px 25px rgba(22, 163, 74, 0.35)',
                 }}
               >
-                <WidgetIcon name="rocket" color="#FFFFFF" size={34} />
-              </div>
+                <WidgetIcon name={windowIcons[1]} color="#FFFFFF" size={34} />
+              </Interactive.Div>
 
-              <div
+              <Interactive.Div
+                name={`Icon Box 2: ${windowIcons[2]}`}
                 style={{
                   width: 124,
                   height: 124,
@@ -120,11 +124,11 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  transform: `scale(${interpolate(icon2Spring, [0, 1], [0.7, 1])})`,
+                  scale: interpolate(icon2Spring, [0, 1], [0.7, 1]),
                 }}
               >
-                <WidgetIcon name="dollar" color="#16A34A" size={64} />
-              </div>
+                <WidgetIcon name={windowIcons[2]} color="#16A34A" size={64} />
+              </Interactive.Div>
             </div>
 
             <div

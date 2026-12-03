@@ -77,6 +77,9 @@ export const HookSceneSchema = z.object({
   progressStart: z.number().min(0).max(1).default(0.15),
   progressEnd: z.number().min(0).max(1).default(1),
   badgeText: z.string().default('ONLINE EARNING'),
+  windowIcons: z
+    .tuple([WidgetIconNameSchema, WidgetIconNameSchema, WidgetIconNameSchema])
+    .default(['smartphone', 'rocket', 'dollar']),
   bottomCards: z
     .array(
       z.object({
@@ -100,7 +103,7 @@ export const PainPointsSceneSchema = z.object({
     z.object({
       tag: z.string(),
       text: z.string(),
-      icon: z.enum(['briefcase', 'wallet', 'chart', 'laptop']).default('briefcase'),
+      icon: WidgetIconNameSchema.default('Briefcase'),
       delay: z.number().int().min(0).default(10),
     })
   ),

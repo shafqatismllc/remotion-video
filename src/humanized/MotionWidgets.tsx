@@ -15,6 +15,9 @@ const ICON_ALIASES: Record<string, keyof typeof icons> = {
   rocket: 'Rocket',
   check: 'Check',
   clock: 'Clock',
+  briefcase: 'Briefcase',
+  wallet: 'Wallet',
+  chart: 'TrendingUp',
 };
 
 function toPascalCase(input: string): string {
@@ -42,7 +45,14 @@ export const WidgetIcon: React.FC<{ name: WidgetIconName; color?: string; size?:
     icons[pascalKey] ||
     icons.Sparkles;
 
-  return <IconComp color={color} size={size} strokeWidth={2.2} />;
+  return (
+    <Interactive.Div
+      name={`Icon: ${normalized}`}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <IconComp color={color} size={size} strokeWidth={2.2} />
+    </Interactive.Div>
+  );
 };
 
 export const MotionCard: React.FC<{

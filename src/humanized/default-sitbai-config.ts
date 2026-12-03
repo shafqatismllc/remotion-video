@@ -56,6 +56,7 @@ export const DEFAULT_SITBAI_CONFIG: VideoProjectConfig = {
       progressStart: 0.15,
       progressEnd: 1,
       badgeText: 'ONLINE EARNING',
+      windowIcons: ['smartphone', 'rocket', 'dollar'],
       bottomCards: [
         { icon: 'laptop', title: 'Digital Skills', subtitle: 'Practical Training' },
         { icon: 'dollar', title: 'Online Career', subtitle: 'Freelancing & E-Com' },
