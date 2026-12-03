@@ -360,65 +360,73 @@ export const SceneConfigSchema = z.discriminatedUnion('type', [
 export type SceneConfig = z.infer<typeof SceneConfigSchema>;
 
 export const VideoProjectConfigSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  aspectRatio: AspectRatioSchema.default('1:1'),
-  fps: z.number().int().min(24).max(60).default(30),
-  theme: z.object({
-    backgroundColor: zColor().default('#031109'),
-    secondaryColor: zColor().default('#072214'),
-    accentColor: zColor().default('#52A631'),
-    fontFamily: FontFamilySchema.default('DynaPuff'),
-    cardStyle: CardStyleSchema.default('cleanWhite'),
-    frameStyle: FrameStyleSchema.default('macWindow'),
-    background: z
-      .object({
-        style: BackgroundStyleSchema.default('techGrid'),
-        customMediaUrl: z.string().default(''),
-        customMediaType: z.enum(['image', 'video']).default('image'),
-        blurPx: z.number().min(0).max(30).default(0),
-        overlayOpacity: z.number().min(0).max(0.95).default(0.45),
-      })
-      .default({
-        style: 'techGrid',
-        customMediaUrl: '',
-        customMediaType: 'image',
-        blurPx: 0,
-        overlayOpacity: 0.45,
-      }),
-    watermark: z.object({
-      enabled: z.boolean().default(true),
-      brandName: z.string().default('SITBAI'),
-      badgeText: z.string().default('Jaranwala'),
-      logoUrl: z.string().default('SITBAI.jpg'),
-    }),
-  }),
+  id: z.string().describe('Project ID'),
+  title: z.string().describe('📝 Video Title'),
+  aspectRatio: AspectRatioSchema.default('1:1').describe('📐 Video Size (1:1 Square, 9:16 Reels, 16:9 YouTube)'),
+  fps: z.number().int().min(24).max(60).default(30).describe('🎞️ Frames Per Second (FPS)'),
+  theme: z
+    .object({
+      backgroundColor: zColor().default('#031109').describe('🎨 Primary Background Color'),
+      secondaryColor: zColor().default('#072214').describe('🎨 Secondary Gradient Color'),
+      accentColor: zColor().default('#52A631').describe('✨ Accent / Highlight Color'),
+      fontFamily: FontFamilySchema.default('DynaPuff').describe('🔤 Google Font'),
+      cardStyle: CardStyleSchema.default('cleanWhite').describe('🃏 Card Design Style (6 Options)'),
+      frameStyle: FrameStyleSchema.default('macWindow').describe('🖼️ Window Frame Style (7 Options)'),
+      background: z
+        .object({
+          style: BackgroundStyleSchema.default('techGrid').describe('🌌 Animated Background Style (8 Options)'),
+          customMediaUrl: z.string().default('').describe('📁 Custom BG Image/Video (e.g. media/no-worry.jpg)'),
+          customMediaType: z.enum(['image', 'video']).default('image').describe('🎬 Custom BG Media Type'),
+          blurPx: z.number().min(0).max(30).default(0).describe('💧 Custom BG Blur (px)'),
+          overlayOpacity: z.number().min(0).max(0.95).default(0.45).describe('🌑 Dark Overlay Opacity'),
+        })
+        .default({
+          style: 'techGrid',
+          customMediaUrl: '',
+          customMediaType: 'image',
+          blurPx: 0,
+          overlayOpacity: 0.45,
+        })
+        .describe('🌌 Background Settings'),
+      watermark: z
+        .object({
+          enabled: z.boolean().default(true).describe('Show Top Watermark'),
+          brandName: z.string().default('SITBAI').describe('Brand Name'),
+          badgeText: z.string().default('Jaranwala').describe('Right Pill Badge'),
+          logoUrl: z.string().default('SITBAI.jpg').describe('Logo Image Path'),
+        })
+        .describe('🏷️ Top Brand Watermark'),
+    })
+    .describe('🎨 Theme, Colors, Cards & Frames'),
   captionsStyle: z
     .object({
-      enabled: z.boolean().default(false),
-      fontSize: z.number().int().min(16).max(64).default(30),
-      bottomOffset: z.number().int().min(10).max(200).default(28),
-      highlightColor: zColor().default('#86EFAC'),
+      enabled: z.boolean().default(false).describe('💬 Show Subtitles / Captions'),
+      fontSize: z.number().int().min(16).max(64).default(30).describe('Caption Font Size'),
+      bottomOffset: z.number().int().min(10).max(200).default(28).describe('Bottom Spacing (px)'),
+      highlightColor: zColor().default('#86EFAC').describe('Active Word Highlight Color'),
     })
     .default({
       enabled: false,
       fontSize: 30,
       bottomOffset: 28,
       highlightColor: '#86EFAC',
-    }),
-  audio: z.object({
-    voiceoverUrl: z.string().optional(),
-    voiceoverVolume: z.number().min(0).max(2).default(1),
-    bgBeatEnabled: z.boolean().default(true),
-    bgBeatUrl: z.string().default('audio/bg-beat-human.wav'),
-    bgBeatVolume: z.number().min(0).max(1).default(0.12),
-    audioDucking: z.boolean().default(true),
-    sfxEnabled: z.boolean().default(true),
-    whooshFrames: z.array(z.number().int()).default([0, 235, 615, 900, 1225, 1520, 1865]),
-    popFrames: z.array(z.number().int()).default([18, 240, 680, 900, 1225, 1520]),
-  }),
-  captions: z.array(CaptionCueSchema).default([]),
-  scenes: z.array(SceneConfigSchema).min(1),
+    })
+    .describe('💬 Subtitles & Caption Style'),
+  audio: z
+    .object({
+      voiceoverUrl: z.string().optional().describe('🎙️ Voiceover Audio Path (e.g. audio/urdu-real-vo.mp3)'),
+      voiceoverVolume: z.number().min(0).max(2).default(1).describe('Voiceover Volume'),
+      bgBeatEnabled: z.boolean().default(true).describe('🎵 Enable Background Music'),
+      bgBeatUrl: z.string().default('audio/bg-beat-human.wav').describe('Background Beat Path'),
+      bgBeatVolume: z.number().min(0).max(1).default(0.12).describe('Background Music Volume'),
+      audioDucking: z.boolean().default(true).describe('Auto-Lower Music During Voiceover'),
+      sfxEnabled: z.boolean().default(true).describe('🔊 Enable Whoosh & Pop SFX'),
+      whooshFrames: z.array(z.number().int()).default([0, 235, 615, 900, 1225, 1520, 1865]).describe('Whoosh Trigger Frames'),
+      popFrames: z.array(z.number().int()).default([18, 240, 680, 900, 1225, 1520]).describe('Pop Trigger Frames'),
+    })
+    .describe('🔊 Audio, Music & Sound Effects'),
+  captions: z.array(CaptionCueSchema).default([]).describe('💬 Caption Cues List'),
+  scenes: z.array(SceneConfigSchema).min(1).describe('🎬 Video Scenes Timeline (+ Add / Reorder)'),
 });
 
 export type VideoProjectConfig = z.infer<typeof VideoProjectConfigSchema>;
