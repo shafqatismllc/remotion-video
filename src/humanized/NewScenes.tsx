@@ -32,6 +32,7 @@ import {
 import { DeviceMockup } from './DeviceMockup';
 import { resolveMediaSrc } from './media-utils';
 import { MotionPill, MotionTag, WidgetIcon } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export const SceneKineticTitle: React.FC<{ data: z.infer<typeof KineticTitleSceneSchema> }> = ({ data }) => {
@@ -93,6 +94,7 @@ export const SceneKineticTitle: React.FC<{ data: z.infer<typeof KineticTitleScen
 export const SceneStatsCounter: React.FC<{ data: z.infer<typeof StatsCounterSceneSchema> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, maxContentWidth } = useResponsiveLayout();
   const enter = interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const exit = interpolate(frame, [Math.max(10, data.durationFrames - 15), data.durationFrames], [1, 0], {
     extrapolateLeft: 'clamp',
@@ -106,12 +108,12 @@ export const SceneStatsCounter: React.FC<{ data: z.infer<typeof StatsCounterScen
         justifyContent: 'center',
         alignItems: 'center',
         gap: 24,
-        padding: '90px 56px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
       <MotionPill icon="rocket" label={data.pillLabel} delay={0} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, width: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, width: '100%', maxWidth: maxContentWidth }}>
         {data.stats.map((stat, idx) => {
           const p = spring({ frame: Math.max(0, frame - idx * 14), fps, config: { damping: 14, stiffness: 130 } });
           return (
@@ -164,6 +166,7 @@ export const SceneStatsCounter: React.FC<{ data: z.infer<typeof StatsCounterScen
 export const SceneBeforeAfter: React.FC<{ data: z.infer<typeof BeforeAfterSceneSchema> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, isPortrait, maxContentWidth } = useResponsiveLayout();
   const enter = interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const exit = interpolate(frame, [Math.max(10, data.durationFrames - 15), data.durationFrames], [1, 0], {
     extrapolateLeft: 'clamp',
@@ -179,12 +182,20 @@ export const SceneBeforeAfter: React.FC<{ data: z.infer<typeof BeforeAfterSceneS
         justifyContent: 'center',
         alignItems: 'center',
         gap: 24,
-        padding: '90px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
       <MotionPill icon="sparkles" label={data.pillLabel} delay={0} />
-      <div style={{ display: 'flex', gap: 22, width: '100%' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: isPortrait ? 'column' : 'row',
+          gap: 22,
+          width: '100%',
+          maxWidth: maxContentWidth,
+        }}
+      >
         <Interactive.Div
           name={`Before Card: ${data.beforeTitle}`}
           style={{
@@ -240,6 +251,7 @@ export const SceneBeforeAfter: React.FC<{ data: z.infer<typeof BeforeAfterSceneS
 export const SceneTestimonial: React.FC<{ data: z.infer<typeof TestimonialSceneSchema> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, maxContentWidth } = useResponsiveLayout();
   const enter = interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const exit = interpolate(frame, [Math.max(10, data.durationFrames - 15), data.durationFrames], [1, 0], {
     extrapolateLeft: 'clamp',
@@ -253,7 +265,7 @@ export const SceneTestimonial: React.FC<{ data: z.infer<typeof TestimonialSceneS
         opacity: enter * exit,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: '90px 56px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
@@ -261,6 +273,7 @@ export const SceneTestimonial: React.FC<{ data: z.infer<typeof TestimonialSceneS
         name={`Testimonial: ${data.authorName}`}
         style={{
           width: '100%',
+          maxWidth: maxContentWidth,
           backgroundColor: '#FFFFFF',
           borderRadius: 32,
           padding: '42px 38px',
@@ -306,6 +319,7 @@ export const SceneTestimonial: React.FC<{ data: z.infer<typeof TestimonialSceneS
 export const SceneSplitVideoText: React.FC<{ data: z.infer<typeof SplitVideoTextSceneSchema> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, isPortrait, isLandscape } = useResponsiveLayout();
   const enter = interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const exit = interpolate(frame, [Math.max(10, data.durationFrames - 15), data.durationFrames], [1, 0], {
     extrapolateLeft: 'clamp',
@@ -316,15 +330,19 @@ export const SceneSplitVideoText: React.FC<{ data: z.infer<typeof SplitVideoText
     <AbsoluteFill
       style={{
         opacity: enter * exit,
-        flexDirection: 'row',
+        flexDirection: isPortrait ? 'column' : 'row',
         justifyContent: 'center',
         alignItems: 'center',
         gap: 28,
-        padding: '90px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
-      <WindowFrame label={data.windowLabel} width={440} height={580}>
+      <WindowFrame
+        label={data.windowLabel}
+        width={isPortrait ? 560 : isLandscape ? 540 : 440}
+        height={isPortrait ? 640 : isLandscape ? 640 : 580}
+      >
         {data.mediaType === 'video' ? (
           <OffthreadVideo
             src={resolveMediaSrc(data.mediaUrl)}
@@ -374,22 +392,24 @@ export const SceneSplitVideoText: React.FC<{ data: z.infer<typeof SplitVideoText
 export const SceneDeviceMockup: React.FC<{ data: z.infer<typeof DeviceMockupSceneSchema> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, isPortrait } = useResponsiveLayout();
   const enter = interpolate(frame, [0, 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const exit = interpolate(frame, [Math.max(10, data.durationFrames - 15), data.durationFrames], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const p = spring({ frame, fps, config: { damping: 14, stiffness: 125 } });
+  const stackVertical = data.deviceType === 'macbook' || isPortrait;
 
   return (
     <AbsoluteFill
       style={{
         opacity: enter * exit,
-        flexDirection: data.deviceType === 'macbook' ? 'column' : 'row',
+        flexDirection: stackVertical ? 'column' : 'row',
         justifyContent: 'center',
         alignItems: 'center',
         gap: 32,
-        padding: '90px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
@@ -409,11 +429,11 @@ export const SceneDeviceMockup: React.FC<{ data: z.infer<typeof DeviceMockupScen
 
       <div
         style={{
-          flex: data.deviceType === 'macbook' ? undefined : 1,
+          flex: stackVertical ? undefined : 1,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: data.deviceType === 'macbook' ? 'center' : 'flex-start',
-          textAlign: data.deviceType === 'macbook' ? 'center' : 'left',
+          alignItems: stackVertical ? 'center' : 'flex-start',
+          textAlign: stackVertical ? 'center' : 'left',
           gap: 18,
         }}
       >

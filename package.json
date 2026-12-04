@@ -6,8 +6,10 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts SitbaiHumanizedVideo output/sitbai-final-1x1.mp4",
+    "render:dms": "remotion render src/index.ts SitbaiDmsProgram1x1 output/sitbai-dms-program-1x1.mp4",
     "render:all": "node scripts/render-all.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --outDir .test-dist --module commonjs --target ES2022 --esModuleInterop --skipLibCheck src/types/video-schema.ts src/types/scene-utils.ts src/humanized/default-sitbai-config.ts src/humanized/preset-templates.ts src/humanized/data.ts && node --test tests/video-studio.test.js"
   },
   "keywords": [],
   "author": "",

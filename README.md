@@ -184,14 +184,23 @@ Every major visual element—`MotionCard`, `MotionPill`, `MotionTag`, `WindowFra
 # 1. Render default SITBAI composition
 npm run render
 
-# 2. Render Starter composition
+# 2. Render 1:1 SITBAI DMS Program composition
+npm run render:dms
+
+# 3. Render Starter composition
 npx remotion render src/index.ts NewVideoStarter output/starter.mp4
 
-# 3. Render with custom JSON props file
+# 4. Render with custom JSON props file or aspectRatio override
 npx remotion render src/index.ts SitbaiHumanizedVideo output/custom.mp4 --props=my-props.json
 
-# 4. Batch render helper
+# 5. Batch render all 3 aspect ratios (1:1, 9:16, 16:9)
 npm run render:all
+node scripts/render-all.js SitbaiDmsProgram1x1
+node scripts/render-all.js NewVideoStarter 1:1,9:16
+
+# 6. Typecheck & automated tests
+npm run typecheck
+npm test
 ```
 
 ---
@@ -209,13 +218,19 @@ remotion-video/
 │   └── learned-rules.md      # Visual hygiene rules (z-index, alignment, no black frames)
 ├── scripts/
 │   ├── generate-audio.js     # Pure-Node PCM WAV synthesizer (120 BPM beat, whoosh, pop)
+│   ├── generate-dms-vo.js    # Edge TTS English voiceover generator for DMS Program
 │   ├── prepare-human-assets.js # FFmpeg script to mute (-an) and normalize raw clips to 30fps H.264
-│   └── render-all.js         # Batch render helper
+│   └── render-all.js         # Batch render helper for 1:1, 9:16, and 16:9
+├── tests/
+│   └── video-studio.test.js  # Automated test suite (schemas, timeline math, scene CRUD, assets)
 ├── src/
 │   ├── index.ts              # Remotion registerRoot entrypoint
-│   ├── Root.tsx              # Composition registry + Zod schema binding
+│   ├── Root.tsx              # Composition registry + Zod schema binding + aspectRatio override
+│   ├── dms/
+│   │   └── SitbaiDmsVideo.tsx # 1:1 / 9:16 / 16:9 24s DMS Program composition
 │   ├── types/
-│   │   └── video-schema.ts   # Zod schemas & TypeScript types for all 15 scenes
+│   │   ├── video-schema.ts   # Zod schemas, timeline math (computeSceneTimeline), & TS types
+│   │   └── scene-utils.ts    # Scene creation, duplication, deletion, reordering & validation
 │   └── humanized/
 │       ├── AdvancedEffects.tsx   # AnimatedCounter, TypewriterText, KineticWordPop, GradientText, ProgressRing, AudioWaveform
 │       ├── DeviceMockup.tsx      # iPhone & MacBook vector frames
@@ -225,10 +240,11 @@ remotion-video/
 │       ├── CaptionBar.tsx        # Word-by-word synced captions
 │       ├── HumanBackground.tsx   # Animated grid + radial glow orbs
 │       ├── HumanWatermark.tsx    # Top brand pill & badge
-│       ├── HumanizedCourseVideo.tsx # Master timeline, dynamic font loader, audio ducking
+│       ├── HumanizedCourseVideo.tsx # Master timeline, dynamic font loader, looped ducked audio
+│       ├── useResponsiveLayout.ts # Dynamic 1:1 / 9:16 / 16:9 layout helper
 │       ├── default-sitbai-config.ts # Default SITBAI Jaranwala config
 │       └── media-utils.ts        # staticFile / URL resolver
-└── output/                   # Rendered .mp4 output directory (gitignored)
+└── output/                   # Rendered .mp4 output directory
 ```
 
 ---

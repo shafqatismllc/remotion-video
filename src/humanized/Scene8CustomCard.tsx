@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { CustomCardSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard, MotionPill } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type CustomCardSceneProps = z.infer<typeof CustomCardSceneSchema>;
@@ -20,6 +21,7 @@ export type CustomCardSceneProps = z.infer<typeof CustomCardSceneSchema>;
 export const Scene8CustomCard: React.FC<{ data?: Partial<CustomCardSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, squareMediaSize, wideMediaWidth, wideMediaHeight } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 150;
   const pillIcon = data?.pillIcon ?? 'sparkles';
@@ -51,7 +53,7 @@ export const Scene8CustomCard: React.FC<{ data?: Partial<CustomCardSceneProps> }
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
@@ -59,14 +61,14 @@ export const Scene8CustomCard: React.FC<{ data?: Partial<CustomCardSceneProps> }
 
       <div
         style={{
-          transform: `scale(${interpolate(p, [0, 1], [0.94, 1])})`,
+          scale: interpolate(p, [0, 1], [0.94, 1]),
           opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
         }}
       >
         <WindowFrame
           label={windowLabel}
-          width={mediaType === 'video' ? 900 : 580}
-          height={mediaType === 'video' ? 506 : 580}
+          width={mediaType === 'video' ? wideMediaWidth : squareMediaSize}
+          height={mediaType === 'video' ? wideMediaHeight : squareMediaSize}
         >
           {mediaType === 'video' ? (
             <OffthreadVideo

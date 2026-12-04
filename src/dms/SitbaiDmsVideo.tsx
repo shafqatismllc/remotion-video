@@ -752,7 +752,7 @@ const Scene4LocationContact: React.FC = () => {
 const WHOOSH_FRAMES = [0, 155, 350, 455];
 const POP_FRAMES = [10, 72, 92, 165, 210, 249, 272, 304, 362, 405, 470, 535, 580];
 
-export const SitbaiDmsVideo: React.FC = () => {
+const DmsBgAudio: React.FC = () => {
   const frame = useCurrentFrame();
 
   // Duck bg beat while VO is speaking (0..625), swell slightly on outro, fade out at end
@@ -763,6 +763,10 @@ export const SitbaiDmsVideo: React.FC = () => {
     { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
   );
 
+  return <Audio src={staticFile('audio/bg-beat-human.wav')} loop volume={bgVolume} />;
+};
+
+export const SitbaiDmsVideo: React.FC = () => {
   return (
     <AbsoluteFill
       style={{
@@ -812,7 +816,7 @@ export const SitbaiDmsVideo: React.FC = () => {
       <Audio src={staticFile('audio/dms-english-vo.mp3')} volume={1.0} />
 
       {/* Subtle Looping Background Beat */}
-      <Audio src={staticFile('audio/bg-beat-human.wav')} loop volume={bgVolume} />
+      <DmsBgAudio />
 
       {/* Smooth Transition & Icon Pop SFX */}
       {WHOOSH_FRAMES.map((f) => (

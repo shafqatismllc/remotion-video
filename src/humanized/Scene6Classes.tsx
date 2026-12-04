@@ -13,6 +13,7 @@ import { z } from 'zod';
 import { ClassesSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type ClassesSceneProps = z.infer<typeof ClassesSceneSchema>;
@@ -55,6 +56,7 @@ const DEFAULT_CLIPS: ClassesSceneProps['clips'] = [
 export const Scene6Classes: React.FC<{ data?: Partial<ClassesSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, squareMediaSize, wideMediaWidth, wideMediaHeight } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 355;
   const clips = data?.clips?.length ? data.clips : DEFAULT_CLIPS;
@@ -83,7 +85,7 @@ export const Scene6Classes: React.FC<{ data?: Partial<ClassesSceneProps> }> = ({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
@@ -95,8 +97,8 @@ export const Scene6Classes: React.FC<{ data?: Partial<ClassesSceneProps> }> = ({
       >
         <WindowFrame
           label={active.label}
-          width={active.type === 'image' ? 600 : 950}
-          height={active.type === 'image' ? 600 : 534}
+          width={active.type === 'image' ? squareMediaSize : wideMediaWidth}
+          height={active.type === 'image' ? squareMediaSize : wideMediaHeight}
         >
           {active.type === 'video' ? (
             <OffthreadVideo

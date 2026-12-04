@@ -3,6 +3,7 @@ import { AbsoluteFill, Easing, Interactive, interpolate, spring, useCurrentFrame
 import { z } from 'zod';
 import { PainPointsSceneSchema } from '../types/video-schema';
 import { MotionPill, WidgetIcon } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 
 export type PainPointsSceneProps = z.infer<typeof PainPointsSceneSchema>;
 
@@ -16,6 +17,7 @@ const DEFAULT_PAIN_POINTS: PainPointsSceneProps['items'] = [
 export const Scene2PainPoints: React.FC<{ data?: Partial<PainPointsSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, maxContentWidth } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 390;
   const badgeLabel = data?.badgeLabel ?? 'Kya Aap Bhi Pareshan Hain?';
@@ -39,13 +41,13 @@ export const Scene2PainPoints: React.FC<{ data?: Partial<PainPointsSceneProps> }
         justifyContent: 'center',
         alignItems: 'center',
         gap: 18,
-        padding: '90px 56px 50px 56px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
       <MotionPill icon="clock" label={badgeLabel} delay={0} />
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', maxWidth: maxContentWidth }}>
         {items.map((item, idx) => {
           const itemDelay = item.delay ?? idx * 45;
           const p = spring({

@@ -20,8 +20,9 @@ export const HumanWatermark: React.FC<HumanWatermarkProps> = ({
   const frame = useCurrentFrame();
   if (!enabled) return null;
 
-  const fadeOutStart = Math.max(30, totalFrames - 220);
-  const fadeOutEnd = Math.max(fadeOutStart + 20, totalFrames - 200);
+  const fadeOutWindow = Math.min(200, Math.floor(totalFrames * 0.12));
+  const fadeOutStart = Math.max(15, totalFrames - fadeOutWindow);
+  const fadeOutEnd = Math.max(fadeOutStart + 10, totalFrames - 10);
   const opacity = interpolate(frame, [0, 15, fadeOutStart, fadeOutEnd], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',

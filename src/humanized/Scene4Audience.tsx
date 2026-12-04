@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { AudienceSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type AudienceSceneProps = z.infer<typeof AudienceSceneSchema>;
@@ -27,6 +28,7 @@ const DEFAULT_SLIDES: AudienceSceneProps['slides'] = [
 export const Scene4Audience: React.FC<{ data?: Partial<AudienceSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, squareMediaSize } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 335;
   const slides = data?.slides?.length ? data.slides : DEFAULT_SLIDES;
@@ -56,10 +58,9 @@ export const Scene4Audience: React.FC<{ data?: Partial<AudienceSceneProps> }> = 
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
-      from={2}
     >
       <div
         style={{
@@ -67,7 +68,7 @@ export const Scene4Audience: React.FC<{ data?: Partial<AudienceSceneProps> }> = 
           opacity: interpolate(p, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
         }}
       >
-        <WindowFrame label={`SITBAI • ${active.label}`} width={600} height={600}>
+        <WindowFrame label={`SITBAI • ${active.label}`} width={squareMediaSize} height={squareMediaSize}>
           <Img
             src={resolveMediaSrc(active.img)}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}

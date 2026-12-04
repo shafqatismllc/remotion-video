@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { LocationEndSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard, MotionPill } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type LocationEndSceneProps = z.infer<typeof LocationEndSceneSchema>;
@@ -22,6 +23,7 @@ export type LocationEndSceneProps = z.infer<typeof LocationEndSceneSchema>;
 export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, squareMediaSize, isPortrait, isLandscape, maxContentWidth } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 595;
   const mapVideoUrl = data?.mapVideoUrl ?? 'media/map-sitbai.mp4';
@@ -64,7 +66,7 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
             justifyContent: 'center',
             alignItems: 'center',
             gap: 20,
-            padding: '90px 48px 40px 48px',
+            padding: stagePadding,
             opacity: interpolate(frame, [Math.max(10, phase1Dur - 15), phase1Dur], [1, 0], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
@@ -72,7 +74,7 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
             }),
           }}
         >
-          <WindowFrame label={mapLabel} width={600} height={600}>
+          <WindowFrame label={mapLabel} width={squareMediaSize} height={squareMediaSize}>
             <OffthreadVideo
               src={resolveMediaSrc(mapVideoUrl)}
               muted
@@ -90,11 +92,11 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
       <Sequence from={phase2Start} durationInFrames={phase2Dur}>
         <AbsoluteFill
           style={{
-            flexDirection: 'row',
+            flexDirection: isPortrait ? 'column' : 'row',
             justifyContent: 'center',
             alignItems: 'center',
             gap: 32,
-            padding: '90px 48px 40px 48px',
+            padding: stagePadding,
             opacity:
               interpolate(frame, [phase2Start, phase2Start + 13], [0, 1], {
                 extrapolateLeft: 'clamp',
@@ -106,7 +108,11 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
               }),
           }}
         >
-          <WindowFrame label={addressLabel} width={360} height={640}>
+          <WindowFrame
+            label={addressLabel}
+            width={isPortrait ? 460 : 360}
+            height={isPortrait ? 680 : isLandscape ? 580 : 640}
+          >
             <OffthreadVideo
               src={resolveMediaSrc(addressVideoUrl)}
               muted
@@ -114,7 +120,16 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
             />
           </WindowFrame>
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div
+            style={{
+              flex: isPortrait ? undefined : 1,
+              width: isPortrait ? '100%' : undefined,
+              maxWidth: isLandscape ? 820 : undefined,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+            }}
+          >
             <MotionCard icon="mapPin" title={addressTitle} subtitle="Campus Building" delay={12} />
             <MotionCard icon="sparkles" title="Easy Landmark" subtitle={addressSub} delay={45} />
             <MotionCard icon="rocket" title={websiteText} subtitle="Visit Today!" delay={80} />
@@ -127,7 +142,7 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
           style={{
             justifyContent: 'center',
             alignItems: 'center',
-            padding: '54px 48px',
+            padding: stagePadding,
             opacity: interpolate(frame, [phase3Start, phase3Start + 15], [0, 1], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
@@ -138,6 +153,7 @@ export const Scene7LocationEnd: React.FC<{ data?: Partial<LocationEndSceneProps>
             name="End Card"
             style={{
               width: '100%',
+              maxWidth: maxContentWidth,
               backgroundColor: '#FFFFFF',
               border: '1.5px solid #E2E8F0',
               borderRadius: 30,

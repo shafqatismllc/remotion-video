@@ -12,6 +12,7 @@ import {
   REEL_9X16_CONFIG,
 } from './humanized/preset-templates';
 import {
+  AspectRatioSchema,
   getDimensionsForAspect,
   getTotalFrames,
   RootPropsSchema,
@@ -23,7 +24,8 @@ function makeMeta(
 ): CalculateMetadataFunction<z.input<typeof RootPropsSchema>> {
   return ({ props }) => {
     const cfg = (props?.config ?? fallback) as VideoProjectConfig;
-    const dims = getDimensionsForAspect(cfg.aspectRatio ?? fallback.aspectRatio);
+    const ratio = props?.aspectRatio ?? cfg.aspectRatio ?? fallback.aspectRatio;
+    const dims = getDimensionsForAspect(ratio);
     return {
       durationInFrames: getTotalFrames(cfg),
       fps: cfg.fps || 30,
@@ -33,16 +35,33 @@ function makeMeta(
   };
 }
 
+const DmsPropsSchema = z.object({
+  aspectRatio: AspectRatioSchema.optional(),
+});
+
+const makeDmsMeta: CalculateMetadataFunction<z.input<typeof DmsPropsSchema>> = ({ props }) => {
+  const dims = getDimensionsForAspect(props?.aspectRatio ?? '1:1');
+  return {
+    durationInFrames: DMS_TOTAL_FRAMES,
+    fps: DMS_FPS,
+    width: dims.width,
+    height: dims.height,
+  };
+};
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
         id="SitbaiDmsProgram1x1"
         component={SitbaiDmsVideo}
+        schema={DmsPropsSchema}
         durationInFrames={DMS_TOTAL_FRAMES}
         fps={DMS_FPS}
         width={1080}
         height={1080}
+        defaultProps={{ aspectRatio: '1:1' }}
+        calculateMetadata={makeDmsMeta}
       />
       <Composition
         id="SitbaiHumanizedVideo"

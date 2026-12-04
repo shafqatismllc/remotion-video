@@ -1,6 +1,7 @@
 node_modules/
 .remotion/
 .next/
+.test-dist/
 .env
 *.tsbuildinfo
 .DS_Store

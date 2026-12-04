@@ -12,12 +12,14 @@ import { z } from 'zod';
 import { SolutionSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard, MotionPill } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type SolutionSceneProps = z.infer<typeof SolutionSceneSchema>;
 
 export const Scene3Solution: React.FC<{ data?: Partial<SolutionSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
+  const { stagePadding, squareMediaSize, wideMediaWidth, wideMediaHeight } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 295;
   const pillLabel = data?.pillLabel ?? 'Pareshan Hone Ki Zaroorat Nahi!';
@@ -60,13 +62,13 @@ export const Scene3Solution: React.FC<{ data?: Partial<SolutionSceneProps> }> = 
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
       <Sequence from={0} durationInFrames={seg1} layout="none">
         <MotionPill icon="sparkles" label={pillLabel} delay={4} />
-        <WindowFrame label={imageWindowLabel} width={540} height={540}>
+        <WindowFrame label={imageWindowLabel} width={squareMediaSize} height={squareMediaSize}>
           <Img
             src={resolveMediaSrc(imageUrl)}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -76,27 +78,27 @@ export const Scene3Solution: React.FC<{ data?: Partial<SolutionSceneProps> }> = 
       </Sequence>
 
       <Sequence from={seg1} durationInFrames={seg2} layout="none">
-        <MotionPill icon="laptop" label={labPillLabel} delay={seg1 + 4} />
-        <WindowFrame label={videoWindowLabel} width={900} height={506}>
+        <MotionPill icon="laptop" label={labPillLabel} delay={4} />
+        <WindowFrame label={videoWindowLabel} width={wideMediaWidth} height={wideMediaHeight}>
           <OffthreadVideo
             src={resolveMediaSrc(videoUrl)}
             muted
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         </WindowFrame>
-        <MotionCard icon="users" title={labTitle} subtitle={labSubtitle} delay={seg1 + 35} />
+        <MotionCard icon="users" title={labTitle} subtitle={labSubtitle} delay={24} />
       </Sequence>
 
       <Sequence from={seg1 + seg2} durationInFrames={seg3} layout="none">
-        <MotionPill icon="award" label={femalePillLabel} delay={seg1 + seg2 + 4} />
-        <WindowFrame label={femaleWindowLabel} width={900} height={506}>
+        <MotionPill icon="award" label={femalePillLabel} delay={4} />
+        <WindowFrame label={femaleWindowLabel} width={wideMediaWidth} height={wideMediaHeight}>
           <OffthreadVideo
             src={resolveMediaSrc(femaleVideoUrl)}
             muted
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         </WindowFrame>
-        <MotionCard icon="check" title={femaleTitle} subtitle={femaleSubtitle} delay={seg1 + seg2 + 30} />
+        <MotionCard icon="check" title={femaleTitle} subtitle={femaleSubtitle} delay={24} />
       </Sequence>
     </AbsoluteFill>
   );

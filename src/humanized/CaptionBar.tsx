@@ -91,8 +91,7 @@ export const CaptionBar: React.FC<CaptionBarProps> = ({
                       : 'rgba(255,255,255,0.68)',
                 textShadow:
                   '0 3px 12px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95)',
-                transform: `scale(${scale})`,
-                transition: 'color 80ms linear',
+                scale,
               }}
             >
               {word}

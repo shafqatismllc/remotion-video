@@ -1,6 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, useVideoConfig } from 'remotion';
-import { getTotalFrames, VideoProjectConfig } from '../types/video-schema';
+import { AbsoluteFill, Audio, Sequence, interpolate, useCurrentFrame } from 'remotion';
+import { computeSceneTimeline, getTotalFrames, VideoProjectConfig } from '../types/video-schema';
 import { CaptionBar } from './CaptionBar';
 import { DEFAULT_SITBAI_CONFIG } from './default-sitbai-config';
 import { HumanBackground } from './HumanBackground';
@@ -25,6 +25,20 @@ import { Scene7LocationEnd } from './Scene7LocationEnd';
 import { Scene8CustomCard } from './Scene8CustomCard';
 import { VideoThemeProvider } from './ThemeContext';
 
+const DuckedBgAudio: React.FC<{
+  src: string;
+  baseVolume: number;
+  totalFrames: number;
+}> = ({ src, baseVolume, totalFrames }) => {
+  const frame = useCurrentFrame();
+  const fadeOutStart = Math.max(0, totalFrames - 30);
+  const vol = interpolate(frame, [0, 12, fadeOutStart, totalFrames], [0, baseVolume, baseVolume, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  return <Audio src={resolveMediaSrc(src)} loop volume={vol} />;
+};
+
 export interface HumanizedCourseVideoProps {
   config?: VideoProjectConfig;
 }
@@ -32,18 +46,9 @@ export interface HumanizedCourseVideoProps {
 export const HumanizedCourseVideo: React.FC<HumanizedCourseVideoProps> = ({
   config = DEFAULT_SITBAI_CONFIG,
 }) => {
-  const { width, height } = useVideoConfig();
   const totalFrames = getTotalFrames(config);
+  const timeline = computeSceneTimeline(config.scenes);
 
-  const overlap = 10;
-  let cursor = 0;
-  const timeline = config.scenes.map((scene, idx) => {
-    const from = idx === 0 ? 0 : Math.max(0, cursor - overlap);
-    cursor = from + scene.durationFrames;
-    return { scene, from };
-  });
-
-  const stageScale = Math.min(width / 1080, height / 1080);
   const googleFontParam = encodeURIComponent(config.theme.fontFamily || 'DynaPuff').replace(/%20/g, '+');
   const effectiveBgVolume =
     config.audio.audioDucking && config.audio.voiceoverUrl
@@ -95,40 +100,30 @@ export const HumanizedCourseVideo: React.FC<HumanizedCourseVideoProps> = ({
           zIndex: 10,
         }}
       >
-        <div
-          style={{
-            width: 1080,
-            height: 1080,
-            position: 'relative',
-            scale: stageScale,
-            transformOrigin: 'center center',
-          }}
-        >
-          {timeline.map(({ scene, from }) => (
-            <Sequence
-              key={scene.id}
-              name={`${scene.type.toUpperCase()} (${scene.id})`}
-              from={from}
-              durationInFrames={scene.durationFrames}
-            >
-              {scene.type === 'hook' && <Scene1Hook data={scene} />}
-              {scene.type === 'painPoints' && <Scene2PainPoints data={scene} />}
-              {scene.type === 'solution' && <Scene3Solution data={scene} />}
-              {scene.type === 'audience' && <Scene4Audience data={scene} />}
-              {scene.type === 'courses' && <Scene5Courses data={scene} />}
-              {scene.type === 'classes' && <Scene6Classes data={scene} />}
-              {scene.type === 'locationEnd' && <Scene7LocationEnd data={scene} />}
-              {scene.type === 'customCard' && <Scene8CustomCard data={scene} />}
-              {scene.type === 'kineticTitle' && <SceneKineticTitle data={scene} />}
-              {scene.type === 'statsCounter' && <SceneStatsCounter data={scene} />}
-              {scene.type === 'beforeAfter' && <SceneBeforeAfter data={scene} />}
-              {scene.type === 'testimonial' && <SceneTestimonial data={scene} />}
-              {scene.type === 'splitVideoText' && <SceneSplitVideoText data={scene} />}
-              {scene.type === 'deviceMockup' && <SceneDeviceMockup data={scene} />}
-              {scene.type === 'audioWaveform' && <SceneAudioWaveform data={scene} />}
-            </Sequence>
-          ))}
-        </div>
+        {timeline.map(({ scene, from }) => (
+          <Sequence
+            key={scene.id}
+            name={`${scene.type.toUpperCase()} (${scene.id})`}
+            from={from}
+            durationInFrames={scene.durationFrames}
+          >
+            {scene.type === 'hook' && <Scene1Hook data={scene} />}
+            {scene.type === 'painPoints' && <Scene2PainPoints data={scene} />}
+            {scene.type === 'solution' && <Scene3Solution data={scene} />}
+            {scene.type === 'audience' && <Scene4Audience data={scene} />}
+            {scene.type === 'courses' && <Scene5Courses data={scene} />}
+            {scene.type === 'classes' && <Scene6Classes data={scene} />}
+            {scene.type === 'locationEnd' && <Scene7LocationEnd data={scene} />}
+            {scene.type === 'customCard' && <Scene8CustomCard data={scene} />}
+            {scene.type === 'kineticTitle' && <SceneKineticTitle data={scene} />}
+            {scene.type === 'statsCounter' && <SceneStatsCounter data={scene} />}
+            {scene.type === 'beforeAfter' && <SceneBeforeAfter data={scene} />}
+            {scene.type === 'testimonial' && <SceneTestimonial data={scene} />}
+            {scene.type === 'splitVideoText' && <SceneSplitVideoText data={scene} />}
+            {scene.type === 'deviceMockup' && <SceneDeviceMockup data={scene} />}
+            {scene.type === 'audioWaveform' && <SceneAudioWaveform data={scene} />}
+          </Sequence>
+        ))}
       </AbsoluteFill>
 
       <CaptionBar
@@ -149,9 +144,10 @@ export const HumanizedCourseVideo: React.FC<HumanizedCourseVideoProps> = ({
       ) : null}
 
       {config.audio.bgBeatEnabled && config.audio.bgBeatUrl ? (
-        <Audio
-          src={resolveMediaSrc(config.audio.bgBeatUrl)}
-          volume={effectiveBgVolume}
+        <DuckedBgAudio
+          src={config.audio.bgBeatUrl}
+          baseVolume={effectiveBgVolume}
+          totalFrames={totalFrames}
         />
       ) : null}
 

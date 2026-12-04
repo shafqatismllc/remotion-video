@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { CoursesSceneSchema } from '../types/video-schema';
 import { resolveMediaSrc } from './media-utils';
 import { MotionCard } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type CoursesSceneProps = z.infer<typeof CoursesSceneSchema>;
@@ -27,6 +28,7 @@ const DEFAULT_COURSES: CoursesSceneProps['slides'] = [
 export const Scene5Courses: React.FC<{ data?: Partial<CoursesSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, squareMediaSize } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 305;
   const slides = data?.slides?.length ? data.slides : DEFAULT_COURSES;
@@ -55,7 +57,7 @@ export const Scene5Courses: React.FC<{ data?: Partial<CoursesSceneProps> }> = ({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
@@ -65,7 +67,7 @@ export const Scene5Courses: React.FC<{ data?: Partial<CoursesSceneProps> }> = ({
           opacity: interpolate(cardSpring, [0, 0.35], [0, 1], { extrapolateRight: 'clamp' }),
         }}
       >
-        <WindowFrame label={`Courses • ${active.title}`} width={600} height={600}>
+        <WindowFrame label={`Courses • ${active.title}`} width={squareMediaSize} height={squareMediaSize}>
           <Img
             src={resolveMediaSrc(active.img)}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}

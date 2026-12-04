@@ -433,8 +433,31 @@ export type VideoProjectConfig = z.infer<typeof VideoProjectConfigSchema>;
 
 export const RootPropsSchema = z.object({
   config: VideoProjectConfigSchema,
+  aspectRatio: AspectRatioSchema.optional().describe('📐 Optional Aspect Ratio Override'),
 });
 export type RootProps = z.infer<typeof RootPropsSchema>;
+
+export const SCENE_OVERLAP_FRAMES = 10;
+
+export interface TimelineEntry {
+  scene: SceneConfig;
+  from: number;
+  end: number;
+}
+
+export function computeSceneTimeline(
+  scenes: SceneConfig[],
+  overlap: number = SCENE_OVERLAP_FRAMES
+): TimelineEntry[] {
+  let cursor = 0;
+  return scenes.map((scene, idx) => {
+    const safeOverlap = Math.min(overlap, Math.max(0, scene.durationFrames - 1));
+    const from = idx === 0 ? 0 : Math.max(0, cursor - safeOverlap);
+    const end = from + scene.durationFrames;
+    cursor = end;
+    return { scene, from, end };
+  });
+}
 
 export function getDimensionsForAspect(aspectRatio: AspectRatio): { width: number; height: number } {
   if (aspectRatio === '9:16') return { width: 1080, height: 1920 };
@@ -443,8 +466,7 @@ export function getDimensionsForAspect(aspectRatio: AspectRatio): { width: numbe
 }
 
 export function getTotalFrames(config: VideoProjectConfig): number {
-  return Math.max(
-    30,
-    config.scenes.reduce((sum, s) => sum + s.durationFrames, 0)
-  );
+  const timeline = computeSceneTimeline(config.scenes);
+  if (timeline.length === 0) return 30;
+  return Math.max(30, timeline[timeline.length - 1].end);
 }

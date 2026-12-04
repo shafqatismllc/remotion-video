@@ -3,6 +3,7 @@ import { Interactive, AbsoluteFill, Easing, interpolate, spring, useCurrentFrame
 import { HookSceneSchema } from '../types/video-schema';
 import { z } from 'zod';
 import { MotionCard, MotionPill, WidgetIcon } from './MotionWidgets';
+import { useResponsiveLayout } from './useResponsiveLayout';
 import { WindowFrame } from './WindowFrame';
 
 export type HookSceneProps = z.infer<typeof HookSceneSchema>;
@@ -10,6 +11,7 @@ export type HookSceneProps = z.infer<typeof HookSceneSchema>;
 export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const { stagePadding, maxContentWidth } = useResponsiveLayout();
 
   const durationFrames = data?.durationFrames ?? 245;
   const pills = data?.pills ?? [
@@ -47,10 +49,11 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
         justifyContent: 'center',
         alignItems: 'center',
         gap: 20,
-        padding: '90px 48px 40px 48px',
+        padding: stagePadding,
         zIndex: 10,
       }}
     >
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, width: '100%', maxWidth: maxContentWidth }}>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center' }}>
         {pills.map((p, idx) => (
           <MotionPill key={idx} icon={p.icon} label={p.label} delay={idx === 0 ? 6 : 52} />
@@ -209,6 +212,7 @@ export const Scene1Hook: React.FC<{ data?: Partial<HookSceneProps> }> = ({ data 
             delay={96 + idx * 46}
           />
         ))}
+      </div>
       </div>
     </AbsoluteFill>
   );
