@@ -3,6 +3,7 @@ import { CalculateMetadataFunction, Composition } from 'remotion';
 import { z } from 'zod';
 import { DEFAULT_SITBAI_CONFIG } from './humanized/default-sitbai-config';
 import { HumanizedCourseVideo } from './humanized/HumanizedCourseVideo';
+import { DMS_FPS, DMS_TOTAL_FRAMES, SitbaiDmsVideo } from './dms/SitbaiDmsVideo';
 import {
   ECOMMERCE_AD_CONFIG,
   GLASS_STARTER_CONFIG,
@@ -35,6 +36,14 @@ function makeMeta(
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="SitbaiDmsProgram1x1"
+        component={SitbaiDmsVideo}
+        durationInFrames={DMS_TOTAL_FRAMES}
+        fps={DMS_FPS}
+        width={1080}
+        height={1080}
+      />
       <Composition
         id="SitbaiHumanizedVideo"
         component={HumanizedCourseVideo}
